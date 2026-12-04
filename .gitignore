@@ -1,0 +1,7 @@
+*.sh
+*.tex
+*.json
+*.csv
+*.log
+*.aux
+*.pdf
