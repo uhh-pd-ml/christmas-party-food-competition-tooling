@@ -57,7 +57,7 @@ def read_dishes(path):
         for number, row in enumerate(reader, 2):
             timestamp, author, attends, name, diet, course = (
                 (row.get(h) or '').strip() for h in HEADERS)
-            if attends.casefold() != 'yes' or not name:
+            if attends.casefold() != 'yes' or name in ('', '-'):
                 continue
             if not timestamp:
                 raise ValueError(f'Row {number}: missing timestamp')
@@ -86,6 +86,9 @@ def plan(options, dishes, previous):
         by_number[number] = opt
     current = {str(d['dish_id']): d for d in dishes}
     for number, old in previous.items():
+        # Older runs may have recorded the no-dish placeholder as an option.
+        if old['label'] == f'{int(number):03d} – -':
+            continue
         if number not in current:
             raise ValueError(f'Previously registered dish {number} missing from CSV. '
                              'Use a complete, append-only export; no changes made.')
